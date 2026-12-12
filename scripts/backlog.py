@@ -27,7 +27,7 @@ PROPOSED = ROOT / "BACKLOG.proposed.md"
 
 ITEM_RE = re.compile(r"^- \[ \] `([^`]+)` (.*?)\s*\|\s*handler:\s*(\w*)\s*$")
 PROP_RE = re.compile(r"^- \[ \] `([^`]+)` (.*?)\s*\|\s*proposed\s*$")
-FILES_RE = re.compile(r"Files:\s*(.+)$")
+FILES_RE = re.compile(r"Files:\s*(.+?)(?:\s+[—–]\s+.*)?$")
 
 MAX_FILES = 3
 REQUIRED_MARKERS = ("Acceptance:", "Demo:", "Files:")
