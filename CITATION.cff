@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "stability-shelf-life"
+version: "2.0.0"
+license: MIT
+repository-code: "https://github.com/wl5e/stability-shelf-life"
+authors:
+  - family-names: Gorgerat
+    given-names: "Collins Amatu"
+
