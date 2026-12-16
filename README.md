@@ -64,7 +64,15 @@ python main.py arrhenius --input examples/accelerated_data.csv --storage-temp 25
 
 ## Installation
 
-Requires Python 3.9+.
+Supported Python versions: **3.9–3.13** (tested with Python 3.9, 3.10, 3.11, 3.12, and 3.13).
+
+### From PyPI
+
+```bash
+pip install stability-shelf-life
+```
+
+### From source
 
 ```bash
 git clone https://github.com/wl5e/stability-shelf-life.git
@@ -72,7 +80,7 @@ cd stability-shelf-life
 pip install .
 ```
 
-This installs the `stability-shelf-life` command:
+Either install provides the `stability-shelf-life` command:
 
 ```bash
 stability-shelf-life q1e --input examples/stability_data.csv --limit 90
