@@ -143,6 +143,48 @@ Predicted rate: 0.003004 /month
 Predicted shelf life to 90%: 35.08 months (2.92 years)
 ```
 
+## CLI Reference
+
+Both subcommands accept the top-level `--version` flag to print the package
+version.
+
+### `q1e` — ICH Q1E shelf-life estimation
+
+```
+python main.py q1e --input <FILE> --limit <PCT> [options]
+```
+
+| Flag | Type | Description |
+| --- | --- | --- |
+| `--input` | file (required) | Long-term stability CSV with columns `time_months`, `assay_percent`, `batch_id`. |
+| `--limit` | float, one or more (required) | Acceptance criterion/criteria in percent, e.g. `--limit 90 95`. |
+| `--shelf-life` | float (months) | Target shelf life; when given, reports the release limit that still meets each acceptance criterion at this shelf life. |
+| `--release-limit` | float (percent) | Release specification limit reported independently of the shelf-life limit. |
+| `--json` | flag | Emit the report as JSON on stdout. |
+| `--plot` | flag | Include confidence-band points in the JSON report. |
+| `--bootstrap` | int | Compute a BCa bootstrap one-sided 95% lower bound using `N` resamples. |
+| `--pool-batches` | flag | Run the ICH Q1E common-slope test and report whether batches may be pooled. |
+| `--out` | file | Write the JSON report to FILE. |
+| `--html` | file | Write a standalone HTML report to FILE. |
+| `--table` | file | Write an ICH Q1A/Q1E-style summary table to FILE. |
+
+### `arrhenius` — Arrhenius extrapolation
+
+```
+python main.py arrhenius --input <FILE> [options]
+```
+
+| Flag | Type | Description |
+| --- | --- | --- |
+| `--input` | file (required) | Accelerated-stability CSV with columns `temperature_c`, `time_months`, `potency`. |
+| `--storage-temp` | float (°C, default 25.0) | Long-term storage temperature to extrapolate to. |
+| `--limit` | float (percent, default 90.0) | Acceptance criterion used for shelf-life prediction. |
+| `--temperatures` | comma-separated floats | Temperatures (°C) for a shelf-life matrix. |
+| `--initial-potency` | float (percent, default 100.0) | Initial potency used for shelf-life prediction. |
+| `--json` | flag | Emit the report as JSON on stdout. |
+| `--out` | file | Write the JSON report to FILE. |
+| `--html` | file | Write a standalone HTML report to FILE. |
+
 ## API
 
 The public surface is re-exported from `stability_shelf_life` (see
