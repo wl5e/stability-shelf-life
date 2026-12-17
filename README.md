@@ -277,6 +277,21 @@ Run the ICH Q1E analysis on the bundled two-batch study:
 python main.py q1e --input examples/stability_data.csv --limit 90
 ```
 
+```
+ICH Q1E stability analysis
+Specification limit: 90%
+
+Batch A01 (7 time points)
+   zero-order: k = 0.42964 %/month, C0 = 99.92%, R² = 0.9983
+  first-order: k = 0.00453 /month, C0 = 99.99%, R² = 0.9993
+  -> best model: first-order, shelf life = 23.24 months (95% lower bound 22.89 months)
+
+Batch B02 (7 time points)
+   zero-order: k = 0.47535 %/month, C0 = 99.70%, R² = 0.9996
+  first-order: k = 0.00506 /month, C0 = 99.80%, R² = 1.0000
+  -> best model: first-order, shelf life = 20.43 months (95% lower bound 20.37 months)
+```
+
 Batch **A01** fits best as **first-order** (k = 0.004532 /month, R² = 0.9993),
 giving a shelf life of **23.24 months** with a one-sided 95% lower confidence
 bound of **22.89 months**. Batch **B02** degrades slightly faster
@@ -288,6 +303,21 @@ Accelerated data extrapolate to long-term storage with the Arrhenius model:
 
 ```bash
 python main.py arrhenius --input examples/accelerated_data.csv --storage-temp 25
+```
+
+```
+Arrhenius stability extrapolation
+Temperature  Rate (1/month)  R²
+       40.0        0.011186  1.0000
+       50.0        0.024584  1.0000
+       60.0        0.053358  1.0000
+
+Activation energy: 67.75 kJ/mol
+Arrhenius R²: 0.9998
+
+Storage temperature: 25.00 C
+Predicted rate: 0.003004 /month
+Predicted shelf life to 90%: 35.08 months (2.92 years)
 ```
 
 ## Tests
