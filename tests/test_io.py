@@ -155,3 +155,57 @@ def test_report_names_units():
     )
     assert "months" in document
     assert "percent" in document
+
+
+def test_load_stability_data_streams_without_seeking(tmp_path, monkeypatch):
+    from stability_shelf_life import io as io_module
+
+    p = tmp_path / "big.csv"
+    rows = ["time_months,assay_percent,batch_id"]
+    for i in range(1000):
+        rows.append(f"{i},100.0,A01")
+    p.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+    seeks = {"count": 0}
+
+    class CountingFile:
+        def __init__(self, handle):
+            self._handle = handle
+
+        def readline(self, *args):
+            return self._handle.readline(*args)
+
+        def seek(self, *args):
+            seeks["count"] += 1
+            return self._handle.seek(*args)
+
+        def __iter__(self):
+            return iter(self._handle)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return self._handle.__exit__(*args)
+
+    def patched_open(path):
+        handle = open(path, "r", encoding="utf-8-sig", newline="")
+        return CountingFile(handle)
+
+    monkeypatch.setattr(io_module, "_open_csv", patched_open)
+    batches = load_stability_data(str(p))
+    assert seeks["count"] == 0
+    assert len(batches["A01"].times) == 1000
+
+
+def test_load_stability_data_large_file_result_unchanged(tmp_path):
+    p = tmp_path / "large.csv"
+    rows = ["time_months,assay_percent,batch_id"]
+    for i in range(500):
+        rows.append(f"{i},{100.0 - i * 0.01:.2f},A01")
+    p.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    batches = load_stability_data(str(p))
+    assert len(batches["A01"].times) == 500
+    assert batches["A01"].times[0] == 0.0
+    assert batches["A01"].times[-1] == 499.0
+    assert batches["A01"].values[0] == pytest.approx(100.0)

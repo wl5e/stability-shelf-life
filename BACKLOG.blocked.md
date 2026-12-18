@@ -66,3 +66,5 @@ back to BACKLOG.md to retry.
   blocked: 3 attempts failed (2026-11-19)
 - `py-typed` Add the `py.typed` marker. Acceptance: the package ships `py.typed` and the packaging test checks it. Demo: `python -c "import stability_shelf_life, pathlib; print(pathlib.Path(stability_shelf_life.__file__).with_name('py.typed').exists())"`. Files: pyproject.toml, stability_shelf_life/py.typed
   blocked: 3 attempts failed (2026-11-20)
+- `performance-fit-cache` Cache repeated fits within a run. Acceptance: a repeated fit returns the cached result and the test asserts it. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --limit 95`. Files: stability_shelf_life/model.py, tests/test_model.py
+  blocked: 3 attempts failed (2026-12-18)

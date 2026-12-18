@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import itertools
 import math
 from collections import defaultdict
 from dataclasses import dataclass
@@ -53,10 +54,8 @@ def _open_csv(path: str):
     return handle
 
 
-def _sniff_delimiter(handle) -> str:
-    """Detect a comma, semicolon or tab delimiter from the CSV header."""
-    sample = handle.readline()
-    handle.seek(0)
+def _sniff_delimiter(sample: str) -> str:
+    """Detect a comma, semicolon or tab delimiter from a header sample."""
     if not sample:
         return ","
     counts = {
@@ -83,8 +82,10 @@ def load_stability_data(path: str) -> Dict[str, StabilityBatch]:
     Returns a mapping of batch id to time/value series.
     """
     with _open_csv(path) as handle:
-        delimiter = _sniff_delimiter(handle)
-        reader = csv.DictReader(handle, delimiter=delimiter)
+        first_line = handle.readline()
+        delimiter = _sniff_delimiter(first_line)
+        lines = itertools.chain([first_line], handle) if first_line else handle
+        reader = csv.DictReader(lines, delimiter=delimiter)
         _require_columns(reader.fieldnames, {"time_months", "assay_percent", "batch_id"}, path)
 
         data: Dict[str, List[List[float]]] = defaultdict(lambda: [[], []])
@@ -139,8 +140,10 @@ def load_accelerated_data(path: str) -> AcceleratedData:
     Expected columns: ``temperature_c``, ``time_months``, ``potency``.
     """
     with _open_csv(path) as handle:
-        delimiter = _sniff_delimiter(handle)
-        reader = csv.DictReader(handle, delimiter=delimiter)
+        first_line = handle.readline()
+        delimiter = _sniff_delimiter(first_line)
+        lines = itertools.chain([first_line], handle) if first_line else handle
+        reader = csv.DictReader(lines, delimiter=delimiter)
         _require_columns(
             reader.fieldnames, {"temperature_c", "time_months", "potency"}, path
         )
