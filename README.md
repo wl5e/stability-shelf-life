@@ -320,6 +320,73 @@ Predicted rate: 0.003004 /month
 Predicted shelf life to 90%: 35.08 months (2.92 years)
 ```
 
+## Limitations
+
+This tool implements established statistical methods and does not replace
+regulatory judgement. The assumptions, limits, and rounding rules below apply
+to every public calculation.
+
+### Kinetics — `fit_kinetics`
+
+- Assumes single-condition, constant-temperature data with independent,
+  homoscedastic errors.
+- Supports zero-order and first-order degradation only; higher-order or
+  non-linear kinetics are out of scope.
+- Best-model selection compares zero- and first-order fits by AIC on the
+  common potency scale rather than by their raw transformed-scale R².
+
+### Shelf life — `estimate_shelf_life`
+
+- Reports a one-sided 95% lower confidence bound on the *mean* response at a
+  single specification limit (ICH Q1E); it does not add a batch-to-batch
+  variance term beyond the per-batch fit.
+- Assumes normal residuals and the linear-in-time confidence-band formula.
+  One-sided t-critical values are tabulated for 1–30 degrees of freedom and
+  use the normal quantile beyond that.
+- When no statistically significant degradation is detected, no shelf life
+  is reported.
+
+### Bootstrap — `bootstrap_shelf_life_bca`
+
+- Monte-Carlo residual resampling; the result is stochastic and depends on
+  sample size and the seed passed to the routine.
+
+### Batch pooling — `pool_batches`
+
+- Assumes a common first-order slope across batches and tests it with an
+  extra-sum-of-squares F test. A passing test is a statistical prerequisite,
+  not a substitute for regulatory justification.
+
+### Arrhenius extrapolation — `fit_arrhenius`, `predict_arrhenius_rate`,
+`degradation_rates_by_temperature`
+
+- Assumes Arrhenius behaviour (single mechanism, temperature-independent
+  activation energy) and first-order degradation at each temperature.
+- Extrapolating far outside the measured temperature range is an assumption,
+  not an observation.
+- Shelf-life prediction uses `ln(initial_potency / limit) / rate` and requires
+  the initial potency to be above the limit.
+
+### Diagnostics — `residual_diagnostics`, `residual_normality`, `runs_test`,
+`outlier_diagnostic`
+
+- Diagnostic tests are indicative only; they flag potential violations for
+  review and never automatically reject a dataset.
+
+### Rendering — `confidence_band_point`, `render_confidence_band`
+
+- The band is a pointwise 95% confidence interval for the fitted mean (not a
+  simultaneous band) and the ASCII plot is a visual aid only.
+
+### Rounding rules
+
+- Rounding happens only at presentation time; all intermediate computations
+  use double precision.
+- Reported rates are rounded to 6 decimal places; initial potency and summary
+  statistics (mean, min, max) to 3; standard deviations to 4; R² to 5;
+  shelf-life estimates and lower bounds to 2 months; p-values to 5 decimals;
+  release-limit percentages to 3; activation energies to 2 kJ/mol.
+
 ## Tests
 
 ```bash

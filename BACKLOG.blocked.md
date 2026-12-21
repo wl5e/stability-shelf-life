@@ -68,3 +68,7 @@ back to BACKLOG.md to retry.
   blocked: 3 attempts failed (2026-11-20)
 - `performance-fit-cache` Cache repeated fits within a run. Acceptance: a repeated fit returns the cached result and the test asserts it. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --limit 95`. Files: stability_shelf_life/model.py, tests/test_model.py
   blocked: 3 attempts failed (2026-12-18)
+- `error-messages` Make validation errors actionable. Acceptance: each error names the file, row, column and expected value; tested. Demo: `python main.py q1e --input examples/stability_data.csv --limit 150`. Files: stability_shelf_life/io.py, tests/test_io.py
+  blocked: 3 attempts failed (2026-12-21)
+- `q1e-batch-label` Add human-readable batch labels to output. Acceptance: labels appear in text and JSON and fall back to batch_id; tested. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --json`. Files: stability_shelf_life/report.py, tests/test_report.py
+  blocked: 3 attempts failed (2026-12-21)
