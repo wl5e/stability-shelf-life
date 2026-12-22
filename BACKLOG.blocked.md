@@ -72,3 +72,7 @@ back to BACKLOG.md to retry.
   blocked: 3 attempts failed (2026-12-21)
 - `q1e-batch-label` Add human-readable batch labels to output. Acceptance: labels appear in text and JSON and fall back to batch_id; tested. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --json`. Files: stability_shelf_life/report.py, tests/test_report.py
   blocked: 3 attempts failed (2026-12-21)
+- `readme-showcase-q1` Refresh the showcase section with the quarter's new commands. Acceptance: the section lists the month 1–3 commands and is checked by a test. Demo: `grep -q "What shipped this quarter" README.md`. Files: README.md, tests/test_readme.py
+  blocked: 3 attempts failed (2026-12-22)
+- `q1e-aic-bic-report` Expose AIC/BIC per kinetic model in q1e JSON and text. Acceptance: every model entry includes finite aic and bic fields and text prints them; a CLI test asserts both. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --json`. Files: main.py, tests/test_cli.py — GMP reviewers need the model-selection rationale, not just the chosen model.
+  blocked: 3 attempts failed (2026-12-22)

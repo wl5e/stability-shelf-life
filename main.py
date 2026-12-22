@@ -33,6 +33,7 @@ from stability_shelf_life import (
     load_stability_data,
     pool_batches,
     predict_arrhenius_rate,
+    residual_diagnostics,
     __version__,
 )
 from stability_shelf_life.model import (
@@ -237,6 +238,54 @@ def _slope_difference_entry(
     }
 
 
+_RESIDUAL_ASSUMPTION = (
+    "ICH Q1E confidence bounds assume independent, normally distributed residuals"
+)
+
+
+def _residual_diagnostics_entry(fit, times, values) -> dict:
+    """Serialise the residual diagnostics behind a fitted batch model.
+
+    ICH Q1E confidence bounds assume independent, normally distributed
+    residuals.  The normality and runs tests are reported per batch so a
+    poor fit is visible in the JSON audit trail.
+    """
+    try:
+        diagnostics = residual_diagnostics(fit, times, values)
+    except StabilityError:
+        # An exact fit has no residual structure left to test.
+        return {
+            "assumption": _RESIDUAL_ASSUMPTION,
+            "computed": False,
+            "poor_fit": False,
+            "reasons": [],
+            "normality": None,
+            "runs": None,
+        }
+    normality = diagnostics.normality
+    return {
+        "assumption": _RESIDUAL_ASSUMPTION,
+        "computed": True,
+        "poor_fit": diagnostics.poor_fit,
+        "reasons": list(diagnostics.reasons),
+        "normality": (
+            {
+                "n": normality.n,
+                "p_value": round(normality.p_value, 5),
+                "is_normal": normality.is_normal,
+            }
+            if normality is not None
+            else None
+        ),
+        "runs": {
+            "runs": diagnostics.runs.runs,
+            "expected_runs": round(diagnostics.runs.expected_runs, 3),
+            "p_value": round(diagnostics.runs.p_value, 5),
+            "is_random": diagnostics.runs.is_random,
+        },
+    }
+
+
 def _run_q1e(args) -> int:
     batches = load_stability_data(args.input)
     limits = [float(limit) for limit in args.limit]
@@ -343,6 +392,9 @@ def _run_q1e(args) -> int:
                 }
                 if args.release_limit is not None
                 else None
+            ),
+            "residual_diagnostics": _residual_diagnostics_entry(
+                best, batch.times, batch.values
             ),
             "models": [],
         }

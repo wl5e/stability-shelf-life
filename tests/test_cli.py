@@ -250,3 +250,20 @@ def test_q1e_accepts_repeated_limit_flags():
         assert [
             item["limit"] for item in batch["shelf_life_by_limit"]
         ] == [90.0, 95.0]
+
+
+def test_q1e_json_flags_curved_data_in_residual_diagnostics(tmp_path):
+    # A concave (quadratic) potency profile fitted with a straight line
+    # leaves long runs of same-sign residuals; the runs test must flag it.
+    path = tmp_path / "curved.csv"
+    rows = ["time_months,assay_percent,batch_id"]
+    for t in range(12):
+        rows.append(f"{t},{100.0 - 0.2 * t - 0.5 * t * t:.2f},A01")
+    path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+    res = _run_cli("q1e", "--input", str(path), "--limit", "90", "--json")
+    assert res.returncode == 0, res.stderr
+    report = json.loads(res.stdout)
+    diagnostics = report["batches"][0]["residual_diagnostics"]
+    assert diagnostics["poor_fit"] is True
+    assert any("runs" in reason for reason in diagnostics["reasons"])
