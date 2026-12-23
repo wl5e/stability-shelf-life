@@ -267,3 +267,24 @@ def test_q1e_json_flags_curved_data_in_residual_diagnostics(tmp_path):
     diagnostics = report["batches"][0]["residual_diagnostics"]
     assert diagnostics["poor_fit"] is True
     assert any("runs" in reason for reason in diagnostics["reasons"])
+
+
+def test_q1e_json_flags_planted_outlier(tmp_path):
+    path = tmp_path / "outlier.csv"
+    path.write_text(
+        "time_months,assay_percent,batch_id\n"
+        "0,100.0,A01\n"
+        "3,97.0,A01\n"
+        "6,94.1,A01\n"
+        "9,91.3,A01\n"
+        "12,99.0,A01\n",
+        encoding="utf-8",
+    )
+    res = _run_cli("q1e", "--input", str(path), "--limit", "90", "--json")
+    assert res.returncode == 0, res.stderr
+    report = json.loads(res.stdout)
+    outliers = report["batches"][0]["outliers"]
+    assert any(
+        item["index"] == 4 and abs(item["studentized_residual"]) > 2.5
+        for item in outliers
+    )

@@ -31,6 +31,7 @@ from stability_shelf_life import (
     fit_kinetics,
     load_accelerated_data,
     load_stability_data,
+    outlier_diagnostic,
     pool_batches,
     predict_arrhenius_rate,
     residual_diagnostics,
@@ -286,6 +287,38 @@ def _residual_diagnostics_entry(fit, times, values) -> dict:
     }
 
 
+def _outliers_entry(fit, times, values) -> list:
+    """Serialise per-observation outlier flags from the regression.
+
+    Each flagged observation is reported with its zero-based position in the
+    batch and its externally studentized residual so a reviewer can locate
+    the suspect point in the source CSV.
+    """
+    if fit.order == 0:
+        ys = list(values)
+    else:
+        ys = [math.log(v) for v in values]
+    try:
+        diagnostics = outlier_diagnostic(fit.regression, times, ys)
+    except StabilityError:
+        # Too few observations (n < 4) to compute studentized residuals.
+        return []
+    outliers = []
+    for index, (flagged, sr) in enumerate(
+        zip(diagnostics.is_outlier, diagnostics.studentized_residuals)
+    ):
+        if flagged:
+            outliers.append(
+                {
+                    "index": index,
+                    "studentized_residual": (
+                        round(sr, 4) if math.isfinite(sr) else None
+                    ),
+                }
+            )
+    return outliers
+
+
 def _run_q1e(args) -> int:
     batches = load_stability_data(args.input)
     limits = [float(limit) for limit in args.limit]
@@ -396,6 +429,7 @@ def _run_q1e(args) -> int:
             "residual_diagnostics": _residual_diagnostics_entry(
                 best, batch.times, batch.values
             ),
+            "outliers": _outliers_entry(best, batch.times, batch.values),
             "models": [],
         }
 
