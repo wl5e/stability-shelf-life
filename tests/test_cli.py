@@ -288,3 +288,29 @@ def test_q1e_json_flags_planted_outlier(tmp_path):
         item["index"] == 4 and abs(item["studentized_residual"]) > 2.5
         for item in outliers
     )
+
+
+def test_q1e_fail_on_poor_fit_exits_nonzero_for_curved_data(tmp_path):
+    path = tmp_path / "curved.csv"
+    rows = ["time_months,assay_percent,batch_id"]
+    for t in range(12):
+        rows.append(f"{t},{100.0 - 0.2 * t - 0.5 * t * t:.2f},A01")
+    path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+    res = _run_cli(
+        "q1e",
+        "--input", str(path),
+        "--limit", "90",
+        "--fail-on-poor-fit",
+    )
+    assert res.returncode == 2
+
+
+def test_q1e_fail_on_poor_fit_exits_zero_for_clean_data():
+    res = _run_cli(
+        "q1e",
+        "--input", "examples/stability_data.csv",
+        "--limit", "90",
+        "--fail-on-poor-fit",
+    )
+    assert res.returncode == 0, res.stderr

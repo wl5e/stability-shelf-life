@@ -505,6 +505,19 @@ def _run_q1e(args) -> int:
         print(json.dumps(report, indent=2))
     else:
         _print_q1e_report(report)
+    if args.fail_on_poor_fit:
+        poor_fit_batches = [
+            entry["batch_id"]
+            for entry in report["batches"]
+            if entry["residual_diagnostics"]["poor_fit"]
+        ]
+        if poor_fit_batches:
+            print(
+                "Error: residual diagnostics indicate a poor fit for "
+                "batch(es): " + ", ".join(poor_fit_batches),
+                file=sys.stderr,
+            )
+            return 2
     return 0
 
 
@@ -811,6 +824,14 @@ def _build_parser() -> argparse.ArgumentParser:
         help=(
             "run the ICH Q1E common-slope test and report whether the "
             "batches may be pooled"
+        ),
+    )
+    q1e.add_argument(
+        "--fail-on-poor-fit",
+        action="store_true",
+        help=(
+            "exit with status 2 when residual diagnostics flag a poor fit "
+            "for any batch"
         ),
     )
     q1e.add_argument("--out", metavar="FILE", help="write JSON report to FILE")
