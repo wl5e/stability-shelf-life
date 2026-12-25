@@ -20,6 +20,7 @@ import argparse
 import json
 import math
 import sys
+import warnings
 from typing import List, Optional, Sequence
 
 from stability_shelf_life import (
@@ -319,7 +320,7 @@ def _outliers_entry(fit, times, values) -> list:
     return outliers
 
 
-def _run_q1e(args) -> int:
+def _run_q1e(args, caught=None) -> int:
     batches = load_stability_data(args.input)
     limits = [float(limit) for limit in args.limit]
     if args.bootstrap is not None and args.bootstrap < 2:
@@ -333,6 +334,7 @@ def _run_q1e(args) -> int:
         "release_limit_shelf_life_months": args.shelf_life,
         "batches": [],
         "slope_difference": [],
+        "warnings": [],
     }
     fits_by_order = {0: [], 1: []}
     ids_by_order = {0: [], 1: []}
@@ -488,6 +490,7 @@ def _run_q1e(args) -> int:
             "p_value": round(pooled.p_value, 5),
             "common_slope": round(pooled.common_slope, 6),
         }
+    report["warnings"] = [str(item.message) for item in (caught or [])]
     if args.out:
         _write_json_report(report, args.out)
 
@@ -863,7 +866,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = _build_parser().parse_args(argv)
     try:
         if args.command == "q1e":
-            return _run_q1e(args)
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                return _run_q1e(args, caught)
         return _run_arrhenius(args)
     except StabilityError as exc:
         print(f"Error: {exc}", file=sys.stderr)

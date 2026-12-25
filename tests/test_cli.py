@@ -314,3 +314,21 @@ def test_q1e_fail_on_poor_fit_exits_zero_for_clean_data():
         "--fail-on-poor-fit",
     )
     assert res.returncode == 0, res.stderr
+
+
+def test_q1e_json_captures_positive_slope_warning(tmp_path):
+    path = tmp_path / "positive_slope.csv"
+    path.write_text(
+        "time_months,assay_percent,batch_id\n"
+        "0,90.0,A01\n"
+        "3,92.0,A01\n"
+        "6,94.0,A01\n",
+        encoding="utf-8",
+    )
+    res = _run_cli("q1e", "--input", str(path), "--limit", "90", "--json")
+    assert res.returncode == 0, res.stderr
+    report = json.loads(res.stdout)
+    assert any(
+        "positive" in warning.lower() and "slope" in warning.lower()
+        for warning in report["warnings"]
+    )
