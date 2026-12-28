@@ -1,5 +1,6 @@
 """End-to-end tests for the command-line interface."""
 
+import hashlib
 import json
 import math
 import subprocess
@@ -332,3 +333,20 @@ def test_q1e_json_captures_positive_slope_warning(tmp_path):
         "positive" in warning.lower() and "slope" in warning.lower()
         for warning in report["warnings"]
     )
+
+
+def test_q1e_json_includes_provenance_metadata():
+    res = _run_cli(
+        "q1e", "--input", "examples/stability_data.csv", "--limit", "90", "--json"
+    )
+    assert res.returncode == 0, res.stderr
+    report = json.loads(res.stdout)
+    provenance = report["provenance"]
+    assert provenance["version"] == __version__
+    assert isinstance(provenance["generated_at"], str)
+    assert provenance["generated_at"]
+    assert len(provenance["input_sha256"]) == 64
+    expected = hashlib.sha256(
+        (ROOT / "examples/stability_data.csv").read_bytes()
+    ).hexdigest()
+    assert provenance["input_sha256"] == expected

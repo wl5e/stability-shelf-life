@@ -17,10 +17,13 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
 import warnings
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import List, Optional, Sequence
 
 from stability_shelf_life import (
@@ -70,6 +73,25 @@ def _write_text_report(content: str, output_path: str, label: str) -> None:
         raise StabilityError(
             f"could not write {label} file {output_path}: {exc}"
         ) from exc
+
+
+def _file_sha256(path: str) -> str:
+    """Return the SHA-256 hex digest of a file's bytes."""
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except OSError as exc:
+        raise StabilityError(
+            f"could not read input file {path}: {exc}"
+        ) from exc
+
+
+def _provenance(input_path: str) -> dict:
+    """Build the GMP provenance metadata embedded in every report."""
+    return {
+        "version": __version__,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "input_sha256": _file_sha256(input_path),
+    }
 
 
 def _table_cell(value) -> str:
@@ -328,6 +350,7 @@ def _run_q1e(args, caught=None) -> int:
 
     report = {
         "schema_version": SCHEMA_VERSION,
+        "provenance": _provenance(args.input),
         "limit": limits[0],
         "limits": limits,
         "release_limit": args.release_limit,
@@ -674,6 +697,7 @@ def _run_arrhenius(args) -> int:
 
     report = {
         "schema_version": SCHEMA_VERSION,
+        "provenance": _provenance(args.input),
         "rates": [
             {
                 "temperature_c": t,
