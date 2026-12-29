@@ -350,3 +350,22 @@ def test_q1e_json_includes_provenance_metadata():
         (ROOT / "examples/stability_data.csv").read_bytes()
     ).hexdigest()
     assert provenance["input_sha256"] == expected
+
+
+def test_q1e_study_start_reports_expiry_date(tmp_path):
+    # Exact first-order decay k=0.01: lower bound ~ ln(100/90)/0.01 = 10.54
+    # months; floor(10.54) = 10 -> 2024-01-15 + 10 months = 2024-11-15.
+    path = _write_first_order_csv(tmp_path / "first_order.csv", rate=0.01)
+    res = _run_cli(
+        "q1e",
+        "--input", path,
+        "--limit", "90",
+        "--study-start", "2024-01-15",
+        "--json",
+    )
+    assert res.returncode == 0, res.stderr
+    report = json.loads(res.stdout)
+    entry = report["batches"][0]
+    assert entry["shelf_life_lower_95_months"] == pytest.approx(10.54, abs=0.05)
+    assert entry["expiry_date"] == "2024-11-15"
+    assert entry["shelf_life_by_limit"][0]["expiry_date"] == "2024-11-15"

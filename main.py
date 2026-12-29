@@ -17,12 +17,13 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import calendar
 import hashlib
 import json
 import math
 import sys
 import warnings
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import List, Optional, Sequence
 
@@ -121,6 +122,27 @@ def _parse_temperatures(value: Optional[str]) -> Optional[List[float]]:
     if not temperatures:
         raise StabilityError("--temperatures must list at least one temperature")
     return temperatures
+
+
+def _add_months(start: date, months: int) -> date:
+    """Return *start* advanced by *months* calendar months (day clamped)."""
+    index = start.month - 1 + months
+    year = start.year + index // 12
+    month = index % 12 + 1
+    day = min(start.day, calendar.monthrange(year, month)[1])
+    return date(year, month, day)
+
+
+def _parse_study_start(value: Optional[str]) -> Optional[date]:
+    """Parse a YYYY-MM-DD study start date from the CLI."""
+    if value is None:
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError as exc:
+        raise StabilityError(
+            f"invalid --study-start date {value!r}; expected YYYY-MM-DD"
+        ) from exc
 
 
 def _render_q1e_table(report) -> str:
@@ -347,6 +369,7 @@ def _run_q1e(args, caught=None) -> int:
     limits = [float(limit) for limit in args.limit]
     if args.bootstrap is not None and args.bootstrap < 2:
         raise StabilityError("--bootstrap must be at least 2")
+    study_start = _parse_study_start(args.study_start)
 
     report = {
         "schema_version": SCHEMA_VERSION,
@@ -355,6 +378,7 @@ def _run_q1e(args, caught=None) -> int:
         "limits": limits,
         "release_limit": args.release_limit,
         "release_limit_shelf_life_months": args.shelf_life,
+        "study_start": args.study_start,
         "batches": [],
         "slope_difference": [],
         "warnings": [],
@@ -386,6 +410,13 @@ def _run_q1e(args, caught=None) -> int:
                 if math.isfinite(estimate):
                     bootstrap_lower = round(estimate, 2)
             if shelf.stable:
+                expiry = (
+                    _add_months(
+                        study_start, math.floor(shelf.lower_bound_months)
+                    ).isoformat()
+                    if study_start is not None
+                    else None
+                )
                 shelf_lives.append(
                     {
                         "limit": limit,
@@ -396,6 +427,7 @@ def _run_q1e(args, caught=None) -> int:
                             shelf.lower_bound_months, 2
                         ),
                         "bootstrap_lower_95_months": bootstrap_lower,
+                        "expiry_date": expiry,
                     }
                 )
             else:
@@ -405,6 +437,7 @@ def _run_q1e(args, caught=None) -> int:
                         "shelf_life_months": None,
                         "shelf_life_lower_95_months": None,
                         "bootstrap_lower_95_months": None,
+                        "expiry_date": None,
                     }
                 )
             if args.shelf_life is not None:
@@ -440,6 +473,7 @@ def _run_q1e(args, caught=None) -> int:
             "shelf_life_lower_95_months": shelf_lives[0][
                 "shelf_life_lower_95_months"
             ],
+            "expiry_date": shelf_lives[0].get("expiry_date"),
             "shelf_life_by_limit": shelf_lives,
             "release_limits": release_limits or None,
             "release_specification": (
@@ -827,6 +861,15 @@ def _build_parser() -> argparse.ArgumentParser:
         help=(
             "release specification limit in percent, reported independently "
             "of the shelf-life limit"
+        ),
+    )
+    q1e.add_argument(
+        "--study-start",
+        default=None,
+        metavar="YYYY-MM-DD",
+        help=(
+            "study start date; when given, each shelf-life lower bound is "
+            "converted to an expiry date (study start + floor(lower bound) months)"
         ),
     )
     q1e.add_argument("--json", action="store_true", help="emit JSON")
