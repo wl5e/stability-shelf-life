@@ -369,3 +369,24 @@ def test_q1e_study_start_reports_expiry_date(tmp_path):
     assert entry["shelf_life_lower_95_months"] == pytest.approx(10.54, abs=0.05)
     assert entry["expiry_date"] == "2024-11-15"
     assert entry["shelf_life_by_limit"][0]["expiry_date"] == "2024-11-15"
+
+
+def test_q1e_table_includes_rate_confidence_columns(tmp_path):
+    table_path = tmp_path / "summary.txt"
+    res = _run_cli(
+        "q1e",
+        "--input", "examples/stability_data.csv",
+        "--limit", "90",
+        "--table", str(table_path),
+    )
+    assert res.returncode == 0, res.stderr
+    text = table_path.read_text(encoding="utf-8")
+
+    assert "Rate 95% CI lower" in text
+    assert "Rate 95% CI upper" in text
+
+    header = next(line for line in text.splitlines() if "Rate 95% CI lower" in line)
+    cols = header.split()
+    hi = header.index("Rate 95% CI lower")
+    assert hi >= 0
+

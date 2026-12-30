@@ -76,3 +76,7 @@ back to BACKLOG.md to retry.
   blocked: 3 attempts failed (2026-12-22)
 - `q1e-aic-bic-report` Expose AIC/BIC per kinetic model in q1e JSON and text. Acceptance: every model entry includes finite aic and bic fields and text prints them; a CLI test asserts both. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --json`. Files: main.py, tests/test_cli.py — GMP reviewers need the model-selection rationale, not just the chosen model.
   blocked: 3 attempts failed (2026-12-22)
+- `q1e-round-down-months` Add --round-down to floor shelf-life bounds to whole months. Acceptance: reported lower bound is integer months and not greater than the analytic bound; a CLI test asserts it. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --round-down --json`. Files: main.py, tests/test_cli.py — Conservative expiry-date rounding is a common GMP reporting convention.
+  blocked: 3 attempts failed (2026-12-30)
+- `q1e-forced-model` Add --model to force zero- or first-order kinetics. Acceptance: --model zero-order selects zero-order even when AIC prefers first-order; a CLI test asserts the choice. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --model zero-order --json`. Files: main.py, tests/test_cli.py — Sponsors may need to match a pre-specified kinetic model independent of AIC.
+  blocked: 3 attempts failed (2026-12-30)
