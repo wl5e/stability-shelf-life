@@ -80,3 +80,9 @@ back to BACKLOG.md to retry.
   blocked: 3 attempts failed (2026-12-30)
 - `q1e-forced-model` Add --model to force zero- or first-order kinetics. Acceptance: --model zero-order selects zero-order even when AIC prefers first-order; a CLI test asserts the choice. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --model zero-order --json`. Files: main.py, tests/test_cli.py — Sponsors may need to match a pre-specified kinetic model independent of AIC.
   blocked: 3 attempts failed (2026-12-30)
+- `q1e-table-bootstrap` Add the bootstrap lower bound to the --table summary. Acceptance: with --bootstrap the table header includes Bootstrap lower (months) and rows are numeric; a CLI test asserts it. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --bootstrap 50 --table summary.txt`. Files: main.py, tests/test_cli.py — The summary table is the most shared artefact but lacks the robustness check.
+  blocked: 3 attempts failed (2026-12-31)
+- `q1e-ascii-plot-cli` Add --ascii-plot to print the confidence-band plot. Acceptance: stdout contains a fitted-line row and the limit label; a CLI test checks both. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --ascii-plot`. Files: main.py, tests/test_cli.py — The renderer exists but cannot be reached from the CLI.
+  blocked: 3 attempts failed (2026-12-31)
+- `q1e-markdown-report` Add --markdown to write a Markdown report. Acceptance: the file starts with an ICH Q1E heading and contains a shelf-life table; a CLI test parses it. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --markdown report.md`. Files: main.py, tests/test_cli.py — Markdown reports paste cleanly into review records and issue trackers.
+  blocked: 3 attempts failed (2026-12-31)
