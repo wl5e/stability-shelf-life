@@ -369,7 +369,9 @@ def _outliers_entry(fit, times, values) -> list:
 
 
 def _run_q1e(args, caught=None) -> int:
-    batches = load_stability_data(args.input)
+    batches = load_stability_data(
+        args.input, allow_replicates=args.allow_replicates
+    )
     limits = [float(limit) for limit in args.limit]
     if args.bootstrap is not None and args.bootstrap < 2:
         raise StabilityError("--bootstrap must be at least 2")
@@ -906,6 +908,14 @@ def _build_parser() -> argparse.ArgumentParser:
         help=(
             "exit with status 2 when residual diagnostics flag a poor fit "
             "for any batch"
+        ),
+    )
+    q1e.add_argument(
+        "--allow-replicates",
+        action="store_true",
+        help=(
+            "average replicate assay measurements at the same nominal time "
+            "point within a batch instead of rejecting them"
         ),
     )
     q1e.add_argument("--out", metavar="FILE", help="write JSON report to FILE")

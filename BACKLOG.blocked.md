@@ -86,3 +86,7 @@ back to BACKLOG.md to retry.
   blocked: 3 attempts failed (2026-12-31)
 - `q1e-markdown-report` Add --markdown to write a Markdown report. Acceptance: the file starts with an ICH Q1E heading and contains a shelf-life table; a CLI test parses it. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --markdown report.md`. Files: main.py, tests/test_cli.py — Markdown reports paste cleanly into review records and issue trackers.
   blocked: 3 attempts failed (2026-12-31)
+- `q1e-pool-alpha-cli` Add --pool-alpha to configure the ICH Q1E pooling threshold. Acceptance: the JSON pooling section echoes the configured alpha and a CLI test verifies it. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --pool-batches --pool-alpha 0.10 --json`. Files: main.py, tests/test_cli.py — The pooling cutoff is fixed at 0.25 even though study teams sometimes pre-specify it.
+  blocked: 3 attempts failed (2027-01-01)
+- `q1e-slope-alpha-cli` Add --slope-alpha to configure the batch slope-difference threshold. Acceptance: the JSON slope_difference entry echoes the configured alpha; a CLI test verifies it. Demo: `python main.py q1e --input examples/stability_data.csv --limit 90 --slope-alpha 0.10 --json`. Files: main.py, tests/test_cli.py — The slope test convention is fixed at 0.05 and should be explicit for GMP review.
+  blocked: 3 attempts failed (2027-01-01)

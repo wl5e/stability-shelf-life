@@ -75,7 +75,9 @@ def _require_columns(fieldnames, required, path):
         raise StabilityError(f"{path}: missing column(s): {', '.join(sorted(missing))}")
 
 
-def load_stability_data(path: str) -> Dict[str, StabilityBatch]:
+def load_stability_data(
+    path: str, allow_replicates: bool = False
+) -> Dict[str, StabilityBatch]:
     """Load single-condition stability data (ICH Q1E layout).
 
     Expected columns: ``time_months``, ``assay_percent``, ``batch_id``.
@@ -117,7 +119,15 @@ def load_stability_data(path: str) -> Dict[str, StabilityBatch]:
     result: Dict[str, StabilityBatch] = {}
     for batch_id, (times, values) in data.items():
         if len(set(times)) != len(times):
-            raise StabilityError(f"batch {batch_id}: duplicate time points")
+            if not allow_replicates:
+                raise StabilityError(f"batch {batch_id}: duplicate time points")
+            grouped: Dict[float, List[float]] = defaultdict(list)
+            for t, v in zip(times, values):
+                grouped[t].append(v)
+            times = sorted(grouped)
+            values = [
+                sum(grouped[t]) / len(grouped[t]) for t in times
+            ]
         if len(times) < MIN_TIMEPOINTS_PER_BATCH:
             raise StabilityError(
                 f"batch {batch_id}: at least {MIN_TIMEPOINTS_PER_BATCH} "

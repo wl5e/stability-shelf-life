@@ -209,3 +209,20 @@ def test_load_stability_data_large_file_result_unchanged(tmp_path):
     assert batches["A01"].times[0] == 0.0
     assert batches["A01"].times[-1] == 499.0
     assert batches["A01"].values[0] == pytest.approx(100.0)
+
+
+def test_load_stability_data_averages_replicates_with_flag(tmp_path):
+    p = tmp_path / "replicates.csv"
+    _write(
+        p,
+        "time_months,assay_percent,batch_id\n"
+        "0,100,A01\n0,99,A01\n3,97,A01\n6,94,A01\n",
+    )
+    with pytest.raises(StabilityError, match="duplicate"):
+        load_stability_data(str(p))
+    batches = load_stability_data(str(p), allow_replicates=True)
+    batch = batches["A01"]
+    assert batch.times == [0.0, 3.0, 6.0]
+    assert batch.values[0] == pytest.approx(99.5)
+    assert batch.values[1] == pytest.approx(97.0)
+    assert batch.values[2] == pytest.approx(94.0)
